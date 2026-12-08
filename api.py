@@ -1,32 +1,24 @@
-
 import requests as r
-
 import webbrowser
-
 import random
+import time
 
-api_key = "DEMO_KEY"
-
+api_key = "15clz3EppCwxet9dg6eXCqUkPktpLk4kb5M1Q0c2"
 api_url = "https://api.nasa.gov/planetary/apod"
 
-date = f"{random.randint(2000, 2022)}-{random.randint(1, 12):02d}-{random.randint(1, 28):02d}"
+response = None
+for attempt in range(1, 6):
+    date = f"{random.randint(2000, 2022)}-{random.randint(1, 12):02d}-{random.randint(1, 28):02d}"
+    params = {"api_key": api_key, "hd": "True", "date": date}
+    try:
+        response = r.get(api_url, params=params, timeout=15)
+    except r.exceptions.RequestException:
+        time.sleep(2)
+        continue
+    if response.status_code == 200:
+        break
+    time.sleep(2)
 
-params = {"api_key": api_key, "hd": "True", "date": date}
-
-try:
-    response = r.get(api_url, params=params, timeout=60)
-except r.exceptions.RequestException as e:
-    print("Не вдалося підключитися до NASA:", e)
-    raise SystemExit(1)
-
-print("Статус:", response.status_code)
-
-if response.status_code != 200:
-    print(response.text[:300])
-else:
+if response is not None and response.status_code == 200:
     data = response.json()
-    print(data["date"])
-    print(data["title"])
-    print(data["explanation"])
-    print(data["url"])
     webbrowser.open(data["url"])
